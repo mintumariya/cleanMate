@@ -10,7 +10,7 @@ import FeedbackPage from './pages/FeedbackPage';
 import CustomerDashboard from './pages/dashboards/CustomerDashboard';
 import AgentDashboard from './pages/dashboards/AgentDashboard';
 import AdminDashboard from './pages/dashboards/AdminDashboard';
-import SuperAdminDashboard from './pages/dashboards/SuperAdminDashboard';
+import SupportDashboard from './pages/dashboards/SupportDashboard';
 import VerifyAgents from './pages/dashboards/VerifyAgents';
 import ManageCompanies from './pages/dashboards/ManageCompanies';
 import ManageRatings from './pages/dashboards/ManageRatings';
@@ -31,7 +31,7 @@ function Navbar() {
   return (
     <nav className="navbar">
       <div className="container nav-container">
-        <Link to={location.pathname === '/login' ? '/login?role=superadmin' : '/'} className="nav-brand">
+        <Link to={location.pathname === '/login' ? '/login?role=admin' : '/'} className="nav-brand">
           <span className="text-gradient">CleanMate</span>
         </Link>
         <div className="nav-links">
@@ -72,11 +72,11 @@ function App() {
           <Route path="/feedback" element={<FeedbackPage />} />
 
           <Route path="/dashboard/customer" element={<CustomerDashboard />} />
+          <Route path="/dashboard/support" element={<SupportDashboard />} />
           <Route path="/dashboard/agent" element={<AgentDashboard />} />
-          <Route path="/dashboard/admin" element={<AdminDashboard />} />
 
-          {/* Super Admin Routes */}
-          <Route path="/admin/dashboard" element={<SuperAdminDashboard />} />
+          {/* Admin Routes */}
+          <Route path="/admin/dashboard" element={<AdminDashboard />} />
           <Route path="/admin/verify-agents" element={<VerifyAgents />} />
           <Route path="/admin/manage-companies" element={<ManageCompanies />} />
           <Route path="/admin/manage-ratings" element={<ManageRatings />} />

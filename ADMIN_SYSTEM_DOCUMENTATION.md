@@ -1,20 +1,20 @@
 # CleanMate Admin System - Implementation Guide
 
 ## Overview
-Complete admin management system has been implemented with Super Admin dashboard, company management, agent verification, ratings, feedbacks, and complaints management.
+Complete admin management system has been implemented with Admin dashboard, company management, agent verification, ratings, feedbacks, and complaints management.
 
 ---
 
 ## Database Collections Created
 
 ### 1. **Admin Collection** (`Admin.ts`)
-Stores admin credentials for both Super Admin and Company Admin
+Stores admin credentials for both Admin and Company Admin
 
 **Fields:**
 - `username` - Unique admin username
 - `password` - Hashed password
 - `email` - Admin email
-- `adminType` - 'superadmin' or 'companyadmin'
+- `adminType` - 'admin' or 'companyadmin'
 - `companyId` - Reference to company (for company admins)
 - `isActive` - Status
 
@@ -60,7 +60,7 @@ Stores customer ratings (with verification requirement)
 - `ratingValue` - 1-5 stars
 - `reviewText` - Review comment
 - `isVerified` - Admin verification status
-- `verifiedBy` - Super Admin who verified
+- `verifiedBy` - Admin who verified
 
 ### 5. **Updated Feedback** (`Feedback.ts`)
 Enhanced feedback collection
@@ -88,7 +88,7 @@ Enhanced agent application with document upload support
 ### Authentication Routes (`/api/admin`)
 
 #### POST `/api/admin/login`
-Super Admin and Company Admin login
+Admin and Company Admin login
 ```
 Body: { username: string, password: string }
 Response: { success: boolean, token: string, admin: {...} }
@@ -179,8 +179,8 @@ Status options: 'new', 'reviewed', 'resolved', 'rejected'
 
 ## Frontend Components Created
 
-### 1. **SuperAdminDashboard** (`SuperAdminDashboard.tsx`)
-Main super admin dashboard displaying:
+### 1. **AdminDashboard** (`AdminDashboard.tsx`)
+Main admin dashboard displaying:
 - Welcome message
 - 5 main action boxes with notification badges:
   - Verify Agent (shows count of pending applications)
@@ -250,23 +250,23 @@ Complaint review page
 ## Updated Components
 
 ### LoginPage (`LoginPage.tsx`)
-Enhanced to support Super Admin login with:
-- New "Login as Super Admin" button
-- Username/password fields for super admin
-- Proper routing to super admin dashboard
+Enhanced to support Admin login with:
+- New "Login as Admin" button
+- Username/password fields for admin
+- Proper routing to admin dashboard
 - Integration with AdminLogin function
 
 ### AuthContext (`AuthContext.tsx`)
 Added authentication support for:
-- `adminLogin()` - Super Admin login
-- `adminLogout()` - Super Admin logout
+- `adminLogin()` - Admin login
+- `adminLogout()` - Admin logout
 - Token storage in localStorage
 - Admin state management
 
 ### App.tsx
 Added routes for all super admin pages:
 ```
-/admin/dashboard - Super Admin Dashboard
+/admin/dashboard - Admin Dashboard
 /admin/verify-agents - Agent Verification
 /admin/manage-companies - Company Management
 /admin/manage-ratings - Rating Management
@@ -278,7 +278,7 @@ Added routes for all super admin pages:
 
 ## Key Features Implemented
 
-### ✅ Super Admin Dashboard
+### ✅ Admin Dashboard
 - Centralized dashboard showing pending items
 - Real-time notification badges
 - Quick navigation to all admin functions
@@ -318,13 +318,13 @@ Added routes for all super admin pages:
 
 ## User Flow
 
-### For Super Admin:
+### For Admin:
 
 1. **Login**
    - Navigate to `/login`
-   - Select "Login as Super Admin"
+   - Select "Login as Admin"
    - Enter username and password
-   - Redirected to Super Admin Dashboard
+   - Redirected to Admin Dashboard
 
 2. **Verify Agents**
    - Click "Verify Agent" box
@@ -375,15 +375,15 @@ JWT_SECRET=cleanmate_super_secret_key_2024
 
 ## Testing Credentials (To be created)
 
-To test the system, you'll need to create a Super Admin in the MongoDB database:
+To test the system, you'll need to create an Admin in the MongoDB database:
 
 ```javascript
-// Sample Super Admin entry
+// Sample Admin entry
 {
-  username: "superadmin",
+  username: "admin",
   password: (hashed),  // Use bcrypt to hash
-  email: "superadmin@cleanmate.com",
-  adminType: "superadmin",
+  email: "admin@cleanmate.com",
+  adminType: "admin",
   companyId: null,
   isActive: true
 }

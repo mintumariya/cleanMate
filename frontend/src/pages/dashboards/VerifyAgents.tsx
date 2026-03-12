@@ -27,7 +27,7 @@ export default function VerifyAgents() {
     const [status] = useState('pending');
 
     useEffect(() => {
-        if (!admin || admin.adminType !== 'superadmin') {
+        if (!admin || admin.adminType !== 'admin') {
             navigate('/login');
             return;
         }

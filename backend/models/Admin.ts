@@ -4,7 +4,7 @@ export interface IAdmin extends Document {
     username: string;
     password: string;
     email: string;
-    adminType: 'superadmin' | 'companyadmin';
+    adminType: 'admin' | 'companyadmin';
     companyId?: mongoose.Types.ObjectId | null;
     isActive: boolean;
     createdAt: Date;
@@ -28,7 +28,7 @@ const adminSchema = new Schema<IAdmin>({
     },
     adminType: {
         type: String,
-        enum: ['superadmin', 'companyadmin'],
+        enum: ['admin', 'companyadmin'],
         default: 'companyadmin',
     },
     companyId: {

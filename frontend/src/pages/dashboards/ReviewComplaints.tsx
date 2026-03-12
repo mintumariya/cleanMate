@@ -26,7 +26,7 @@ export default function ReviewComplaints() {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        if (!admin || admin.adminType !== 'superadmin') {
+        if (!admin || admin.adminType !== 'admin') {
             navigate('/login');
             return;
         }

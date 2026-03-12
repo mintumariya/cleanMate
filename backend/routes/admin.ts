@@ -4,7 +4,7 @@ import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
 import Admin, { IAdmin } from '../models/Admin.js';
 import Company from '../models/Company.js';
-import SuperAdmin from '../models/SuperAdmin.js';
+import AdminLegacy from '../models/AdminLegacy.js';
 import AgentApplication from '../models/AgentApplication.js';
 import Feedback from '../models/Feedback.js';
 import Complaint from '../models/Complaint.js';
@@ -37,23 +37,23 @@ const verifyAdminToken = (req: AuthRequest, res: Response, next: NextFunction): 
 };
 
 // @route   POST /api/admin/login
-// @desc    Login for admin (super admin or company admin)
+// @desc    Login for admin (platform admin or company admin)
 router.post('/login', async (req: Request, res: Response): Promise<void> => {
     try {
         const { username, password } = req.body;
 
-        // 1. Try checking the custom super_admin collection first
-        const superAdmin = await SuperAdmin.findOne({ s_admin_name: username });
-        if (superAdmin) {
-            // Check plain text password for custom super admin
-            if (superAdmin.password !== password) {
+        // 1. Try checking the custom legacy admin collection first
+        const legacyAdmin = await AdminLegacy.findOne({ s_admin_name: username });
+        if (legacyAdmin) {
+            // Check plain text password for custom legacy admin
+            if (legacyAdmin.password !== password) {
                 res.status(400).json({ success: false, message: 'Invalid password' });
                 return;
             }
 
             // Generate token
             const token = jwt.sign(
-                { id: superAdmin._id, adminType: 'superadmin' },
+                { id: legacyAdmin._id, adminType: 'admin' },
                 JWT_SECRET,
                 { expiresIn: '30d' }
             );
@@ -63,10 +63,10 @@ router.post('/login', async (req: Request, res: Response): Promise<void> => {
                 message: 'Login successful',
                 token,
                 admin: {
-                    id: superAdmin._id,
-                    username: superAdmin.s_admin_name,
-                    email: '', // custom super admin might not have email
-                    adminType: 'superadmin',
+                    id: legacyAdmin._id,
+                    username: legacyAdmin.s_admin_name,
+                    email: '', // custom legacy admin might not have email
+                    adminType: 'admin',
                     companyId: null,
                 }
             });
@@ -119,11 +119,11 @@ router.get('/dashboard', verifyAdminToken, async (req: AuthRequest, res: Respons
     try {
         let admin: any = await Admin.findById(req.adminId);
 
-        // If not found in Admin collection but token says superadmin, check SuperAdmin collection
-        if (!admin && req.adminType === 'superadmin') {
-            admin = await SuperAdmin.findById(req.adminId);
+        // If not found in Admin collection but token says admin, check AdminLegacy collection
+        if (!admin && req.adminType === 'admin') {
+            admin = await AdminLegacy.findById(req.adminId);
             // Attach adminType to dummy align with logic below
-            if (admin) admin.adminType = 'superadmin';
+            if (admin) admin.adminType = 'admin';
         }
 
         if (!admin) {
@@ -133,8 +133,8 @@ router.get('/dashboard', verifyAdminToken, async (req: AuthRequest, res: Respons
 
         let dashboardData: any = {};
 
-        if (req.adminType === 'superadmin' || String(admin.adminType) === 'superadmin') {
-            // Super admin dashboard
+        if (req.adminType === 'admin' || String(admin.adminType) === 'admin') {
+            // Admin dashboard
             const newApplications = await AgentApplication.countDocuments({ status: 'pending' as any });
             const newFeedbacks = await Feedback.countDocuments({ status: 'new' as any });
             const newComplaints = await Complaint.countDocuments({ status: 'new' as any });
@@ -142,7 +142,7 @@ router.get('/dashboard', verifyAdminToken, async (req: AuthRequest, res: Respons
             const pendingCompanies = await Company.countDocuments({ status: 'pending' as any });
 
             dashboardData = {
-                adminType: 'superadmin',
+                adminType: 'admin',
                 newApplications,
                 newFeedbacks,
                 newComplaints,
@@ -173,10 +173,10 @@ router.get('/dashboard', verifyAdminToken, async (req: AuthRequest, res: Respons
 });
 
 // @route   GET /api/admin/agent-applications
-// @desc    Get all agent applications (Super Admin only)
+// @desc    Get all agent applications (Admin only)
 router.get('/agent-applications', verifyAdminToken, async (req: AuthRequest, res: Response): Promise<void> => {
     try {
-        if (req.adminType !== 'superadmin') {
+        if (req.adminType !== 'admin') {
             res.status(403).json({ success: false, message: 'Unauthorized' });
             return;
         }
@@ -199,7 +199,7 @@ router.get('/agent-applications', verifyAdminToken, async (req: AuthRequest, res
 // @desc    Get single agent application details
 router.get('/agent-applications/:id', verifyAdminToken, async (req: AuthRequest, res: Response): Promise<void> => {
     try {
-        if (req.adminType !== 'superadmin') {
+        if (req.adminType !== 'admin') {
             res.status(403).json({ success: false, message: 'Unauthorized' });
             return;
         }
@@ -221,7 +221,7 @@ router.get('/agent-applications/:id', verifyAdminToken, async (req: AuthRequest,
 // @desc    Approve agent application and create company admin
 router.post('/agent-applications/:id/approve', verifyAdminToken, async (req: AuthRequest, res: Response): Promise<void> => {
     try {
-        if (req.adminType !== 'superadmin') {
+        if (req.adminType !== 'admin') {
             res.status(403).json({ success: false, message: 'Unauthorized' });
             return;
         }
@@ -293,7 +293,7 @@ router.post('/agent-applications/:id/approve', verifyAdminToken, async (req: Aut
                     </div>
                     
                     <p><em>For security, we recommend keeping this information safe and not sharing it with unauthorized personnel.</em></p>
-                    <p>Best regards,<br>The CleanMate Super Admin Team</p>
+                    <p>Best regards,<br>The CleanMate Admin Team</p>
                 </div>
             `
         });
@@ -321,7 +321,7 @@ router.post('/agent-applications/:id/approve', verifyAdminToken, async (req: Aut
 // @desc    Reject agent application
 router.post('/agent-applications/:id/reject', verifyAdminToken, async (req: AuthRequest, res: Response): Promise<void> => {
     try {
-        if (req.adminType !== 'superadmin') {
+        if (req.adminType !== 'admin') {
             res.status(403).json({ success: false, message: 'Unauthorized' });
             return;
         }
@@ -350,7 +350,7 @@ router.post('/agent-applications/:id/reject', verifyAdminToken, async (req: Auth
 // @desc    Get all companies with filter
 router.get('/companies', verifyAdminToken, async (req: AuthRequest, res: Response): Promise<void> => {
     try {
-        if (req.adminType !== 'superadmin') {
+        if (req.adminType !== 'admin') {
             res.status(403).json({ success: false, message: 'Unauthorized' });
             return;
         }
@@ -373,7 +373,7 @@ router.get('/companies', verifyAdminToken, async (req: AuthRequest, res: Respons
 // @desc    Get company details
 router.get('/companies/:id', verifyAdminToken, async (req: AuthRequest, res: Response): Promise<void> => {
     try {
-        if (req.adminType !== 'superadmin') {
+        if (req.adminType !== 'admin') {
             res.status(403).json({ success: false, message: 'Unauthorized' });
             return;
         }
@@ -408,7 +408,7 @@ router.get('/companies/:id', verifyAdminToken, async (req: AuthRequest, res: Res
 // @desc    Remove company from Cleanmate
 router.post('/companies/:id/remove', verifyAdminToken, async (req: AuthRequest, res: Response): Promise<void> => {
     try {
-        if (req.adminType !== 'superadmin') {
+        if (req.adminType !== 'admin') {
             res.status(403).json({ success: false, message: 'Unauthorized' });
             return;
         }
@@ -436,7 +436,7 @@ router.post('/companies/:id/remove', verifyAdminToken, async (req: AuthRequest, 
 // @desc    Send warning to company
 router.post('/companies/:id/review', verifyAdminToken, async (req: AuthRequest, res: Response): Promise<void> => {
     try {
-        if (req.adminType !== 'superadmin') {
+        if (req.adminType !== 'admin') {
             res.status(403).json({ success: false, message: 'Unauthorized' });
             return;
         }
@@ -464,7 +464,7 @@ router.post('/companies/:id/review', verifyAdminToken, async (req: AuthRequest, 
 // @desc    Mark company as trusted
 router.post('/companies/:id/trust', verifyAdminToken, async (req: AuthRequest, res: Response): Promise<void> => {
     try {
-        if (req.adminType !== 'superadmin') {
+        if (req.adminType !== 'admin') {
             res.status(403).json({ success: false, message: 'Unauthorized' });
             return;
         }
@@ -490,7 +490,7 @@ router.post('/companies/:id/trust', verifyAdminToken, async (req: AuthRequest, r
 // @desc    Get all ratings with filters
 router.get('/ratings', verifyAdminToken, async (req: AuthRequest, res: Response): Promise<void> => {
     try {
-        if (req.adminType !== 'superadmin') {
+        if (req.adminType !== 'admin') {
             res.status(403).json({ success: false, message: 'Unauthorized' });
             return;
         }
@@ -515,7 +515,7 @@ router.get('/ratings', verifyAdminToken, async (req: AuthRequest, res: Response)
 // @desc    Verify a rating
 router.post('/ratings/:id/verify', verifyAdminToken, async (req: AuthRequest, res: Response): Promise<void> => {
     try {
-        if (req.adminType !== 'superadmin') {
+        if (req.adminType !== 'admin') {
             res.status(403).json({ success: false, message: 'Unauthorized' });
             return;
         }
@@ -541,7 +541,7 @@ router.post('/ratings/:id/verify', verifyAdminToken, async (req: AuthRequest, re
 // @desc    Get all feedbacks
 router.get('/feedbacks', verifyAdminToken, async (req: AuthRequest, res: Response): Promise<void> => {
     try {
-        if (req.adminType !== 'superadmin') {
+        if (req.adminType !== 'admin') {
             res.status(403).json({ success: false, message: 'Unauthorized' });
             return;
         }
@@ -602,7 +602,7 @@ router.post('/feedbacks/:id/reply', verifyAdminToken, async (req: AuthRequest, r
 // @desc    Get all complaints
 router.get('/complaints', verifyAdminToken, async (req: AuthRequest, res: Response): Promise<void> => {
     try {
-        if (req.adminType !== 'superadmin') {
+        if (req.adminType !== 'admin') {
             res.status(403).json({ success: false, message: 'Unauthorized' });
             return;
         }
@@ -636,7 +636,7 @@ router.get('/complaints/:id', verifyAdminToken, async (req: AuthRequest, res: Re
 // @desc    Review and resolve complaint
 router.post('/complaints/:id/review', verifyAdminToken, async (req: AuthRequest, res: Response): Promise<void> => {
     try {
-        if (req.adminType !== 'superadmin') {
+        if (req.adminType !== 'admin') {
             res.status(403).json({ success: false, message: 'Unauthorized' });
             return;
         }

@@ -1,116 +1,249 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { Shield, Check, X, Building, Mail, MapPin, FileText } from 'lucide-react';
-import { Navigate } from 'react-router-dom';
+import { CheckCircle, Building2, Star, MessageSquare, AlertCircle, LogOut, FileText } from 'lucide-react';
+import './AdminDashboard.css';
 
-interface AgentApplication {
-    id?: string;
-    _id?: string;
-    companyName?: string;
-    status?: string;
-    location?: string;
-    officialEmail?: string;
-    registrationNumber?: string;
-    registrationDetails?: string;
+interface DashboardData {
+    adminType: string;
+    newApplications: number;
+    newFeedbacks: number;
+    newComplaints: number;
+    unverifiedRatings: number;
+    pendingCompanies: number;
 }
 
 export default function AdminDashboard() {
-    const { user, agents: contextAgents } = useAuth();
-    const [pendingAgents, setPendingAgents] = useState<AgentApplication[]>([]);
+    const { admin, token, adminLogout } = useAuth();
+    const navigate = useNavigate();
+    const [dashboardData, setDashboardData] = useState<DashboardData | null>(null);
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        // Load pending agents from context
-        if (contextAgents) {
-            setPendingAgents(contextAgents.filter(a => a.status === 'pending'));
+        // Redirect if not logged in as admin
+        if (!admin || admin.adminType !== 'admin') {
+            navigate('/login');
+            return;
         }
-    }, [contextAgents]);
 
-    if (!user || user.role !== 'admin') {
-        return <Navigate to="/login" />;
+        // Fetch dashboard data
+        fetchDashboardData();
+    }, [admin, token, navigate]);
+
+    const fetchDashboardData = async (): Promise<void> => {
+        try {
+            const res = await fetch('http://localhost:5000/api/admin/dashboard', {
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json',
+                },
+            });
+            const data = await res.json();
+            if (data.success) {
+                setDashboardData(data.data);
+            }
+        } catch (error) {
+            console.error('Failed to fetch dashboard data:', error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleLogout = (): void => {
+        adminLogout();
+        navigate('/login');
+    };
+
+    const handleNavigation = (path: string): void => {
+        navigate(path);
+    };
+
+    if (loading) {
+        return (
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh' }}>
+                <p style={{ fontSize: '1.2rem', color: 'var(--text-secondary)' }}>Loading Dashboard...</p>
+            </div>
+        );
     }
 
-    const handleApprove = async (id: string) => {
-        try {
-            const res = await fetch(`http://localhost:5000/api/agents/applications/${id}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ status: 'approved' })
-            });
-            if (res.ok) {
-                setPendingAgents(prev => prev.filter(a => a._id !== id && a.id !== id));
-            }
-        } catch (err) {
-            console.error('Failed to approve application', err);
-        }
-    };
+    if (!dashboardData) {
+        return (
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh' }}>
+                <p style={{ fontSize: '1.2rem', color: 'var(--error)' }}>Failed to load dashboard data</p>
+            </div>
+        );
+    }
 
-    const handleReject = async (id: string) => {
-        try {
-            const res = await fetch(`http://localhost:5000/api/agents/applications/${id}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ status: 'rejected' })
-            });
-            if (res.ok) {
-                setPendingAgents(prev => prev.filter(a => a._id !== id && a.id !== id));
-            }
-        } catch (err) {
-            console.error('Failed to reject application', err);
-        }
-    };
+    const menuItems = [
+        {
+            id: 'verify-agent',
+            title: 'Verify Agent',
+            icon: CheckCircle,
+            color: '#4CAF50',
+            badge: dashboardData.newApplications,
+            path: '/admin/verify-agents',
+            description: 'Verify agent applications'
+        },
+        {
+            id: 'manage-companies',
+            title: 'Manage Companies',
+            icon: Building2,
+            color: '#2196F3',
+            badge: dashboardData.pendingCompanies,
+            path: '/admin/manage-companies',
+            description: 'Manage registered companies'
+        },
+        {
+            id: 'manage-ratings',
+            title: 'Manage Ratings',
+            icon: Star,
+            color: '#FF9800',
+            badge: dashboardData.unverifiedRatings,
+            path: '/admin/manage-ratings',
+            description: 'Verify customer ratings'
+        },
+        {
+            id: 'manage-feedbacks',
+            title: 'Manage Feedbacks',
+            icon: MessageSquare,
+            color: '#9C27B0',
+            badge: dashboardData.newFeedbacks,
+            path: '/admin/manage-feedbacks',
+            description: 'Review customer feedbacks'
+        },
+        {
+            id: 'review-complaints',
+            title: 'Review Complaints',
+            icon: AlertCircle,
+            color: '#F44336',
+            badge: dashboardData.newComplaints,
+            path: '/admin/review-complaints',
+            description: 'Review customer complaints'
+        },
+        {
+            id: 'system-reports',
+            title: 'System Reports',
+            icon: FileText,
+            color: '#607D8B',
+            badge: 0,
+            path: '/admin/dashboard', // Placeholder for now
+            description: 'View platform analytics'
+        },
+    ];
 
     return (
-        <div className="container animate-fade-in" style={{ padding: '40px 20px', minHeight: 'calc(100vh - var(--nav-height))' }}>
-            <div style={{ marginBottom: '40px', display: 'flex', alignItems: 'center', gap: '16px' }}>
-                <Shield size={48} color="var(--error)" />
+        <div className="admin-container">
+            <div className="admin-header">
                 <div>
-                    <h2 className="text-gradient" style={{ fontSize: '2.5rem' }}>Admin Dashboard</h2>
-                    <p className="text-secondary" style={{ fontSize: '1.1rem' }}>Manage platform operations and approve agencies.</p>
+                    <h1 className="text-gradient" style={{ fontSize: '2.5rem', marginBottom: '8px' }}>
+                        Welcome, {admin?.username || 'Admin'}
+                    </h1>
+                    <p style={{ color: 'var(--text-secondary)', fontSize: '1rem' }}>
+                        Manage all platform activities and services
+                    </p>
                 </div>
+                <button
+                    onClick={handleLogout}
+                    className="logout-btn"
+                    style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '8px',
+                        padding: '10px 20px',
+                        backgroundColor: 'var(--error)',
+                        color: 'white',
+                        border: 'none',
+                        borderRadius: '8px',
+                        cursor: 'pointer',
+                        fontSize: '0.95rem',
+                    }}
+                >
+                    <LogOut size={18} />
+                    Logout
+                </button>
             </div>
 
-            <div className="glass-card" style={{ padding: '32px' }}>
-                <h3 style={{ fontSize: '1.5rem', marginBottom: '24px' }}>Pending Agent Applications</h3>
-
-                {pendingAgents.length === 0 ? (
-                    <div className="text-center" style={{ padding: '40px' }}>
-                        <p className="text-tertiary">No pending applications at the moment.</p>
-                    </div>
-                ) : (
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '20px' }}>
-                        {pendingAgents.map(agent => (
-                            <div key={agent._id || agent.id} style={{ border: '1px solid var(--border)', borderRadius: 'var(--radius-md)', padding: '20px', backgroundColor: 'var(--surface)' }}>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '20px' }}>
-
-                                    <div style={{ flex: '1', minWidth: '300px' }}>
-                                        <h4 style={{ fontSize: '1.2rem', marginBottom: '12px', color: 'var(--primary)' }}>{agent.companyName}</h4>
-
-                                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px', color: 'var(--text-secondary)' }}>
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><MapPin size={16} /> {agent.location}</div>
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><Mail size={16} /> {agent.officialEmail}</div>
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><Building size={16} /> {agent.registrationNumber}</div>
-                                        </div>
-
-                                        <div style={{ marginTop: '16px', display: 'flex', alignItems: 'flex-start', gap: '8px', color: 'var(--text-secondary)' }}>
-                                            <FileText size={16} style={{ marginTop: '4px' }} />
-                                            <p style={{ fontSize: '0.95rem' }}>{agent.registrationDetails}</p>
-                                        </div>
+            <div className="dashboard-grid">
+                {menuItems.map((item) => {
+                    const IconComponent = item.icon;
+                    return (
+                        <div
+                            key={item.id}
+                            className="dashboard-card"
+                            onClick={() => handleNavigation(item.path)}
+                            style={{
+                                cursor: 'pointer',
+                                position: 'relative',
+                                transition: 'transform 0.3s, box-shadow 0.3s',
+                            }}
+                            onMouseEnter={(e) => {
+                                e.currentTarget.style.transform = 'translateY(-5px)';
+                                e.currentTarget.style.boxShadow = '0 10px 30px rgba(0, 0, 0, 0.15)';
+                            }}
+                            onMouseLeave={(e) => {
+                                e.currentTarget.style.transform = 'translateY(0)';
+                                e.currentTarget.style.boxShadow = '0 4px 15px rgba(0, 0, 0, 0.1)';
+                            }}
+                        >
+                            {/* Badge */}
+                            {item.badge > 0 && (
+                                <div
+                                    className="badge"
+                                    style={{
+                                        position: 'absolute',
+                                        top: '15px',
+                                        right: '15px',
+                                        backgroundColor: item.color,
+                                        color: 'white',
+                                        borderRadius: '50%',
+                                        width: '45px',
+                                        height: '45px',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        fontSize: '0.85rem',
+                                        fontWeight: 'bold',
+                                    }}
+                                >
+                                    <div style={{ textAlign: 'center' }}>
+                                        <div style={{ fontSize: '1.2rem', fontWeight: 'bold' }}>{item.badge}</div>
+                                        <div style={{ fontSize: '0.7rem' }}>new</div>
                                     </div>
+                                </div>
+                            )}
 
-                                    <div style={{ display: 'flex', gap: '12px', alignSelf: 'center' }}>
-                                        <button className="btn btn-secondary" onClick={() => handleApprove((agent._id || agent.id) as string)}>
-                                            <Check size={18} /> Approve
-                                        </button>
-                                        <button className="btn btn-outline" style={{ color: 'var(--error)', borderColor: 'var(--error)' }} onClick={() => handleReject((agent._id || agent.id) as string)}>
-                                            <X size={18} /> Reject
-                                        </button>
-                                    </div>
-
+                            <div
+                                style={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: '20px',
+                                    height: '100%',
+                                }}
+                            >
+                                <div
+                                    style={{
+                                        backgroundColor: item.color,
+                                        borderRadius: '12px',
+                                        padding: '20px',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                    }}
+                                >
+                                    <IconComponent size={40} color="white" />
+                                </div>
+                                <div>
+                                    <h3 style={{ fontSize: '1.3rem', marginBottom: '8px', color: 'var(--text-primary)' }}>
+                                        {item.title}
+                                    </h3>
+                                    <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
+                                        {item.description}
+                                    </p>
                                 </div>
                             </div>
-                        ))}
-                    </div>
-                )}
+                        </div>
+                    );
+                })}
             </div>
         </div>
     );

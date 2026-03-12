@@ -27,7 +27,7 @@ export default function ManageCompanies() {
     const [filter, setFilter] = useState('all');
 
     useEffect(() => {
-        if (!admin || admin.adminType !== 'superadmin') {
+        if (!admin || admin.adminType !== 'admin') {
             navigate('/login');
             return;
         }

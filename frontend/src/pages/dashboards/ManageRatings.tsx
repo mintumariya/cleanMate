@@ -22,7 +22,7 @@ export default function ManageRatings() {
     const [serviceFilter, setServiceFilter] = useState('');
 
     useEffect(() => {
-        if (!admin || admin.adminType !== 'superadmin') {
+        if (!admin || admin.adminType !== 'admin') {
             navigate('/login');
             return;
         }

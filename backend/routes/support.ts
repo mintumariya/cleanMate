@@ -18,7 +18,7 @@ router.post('/feedback', async (req, res) => {
             message,
         });
 
-        // Notify super admin of new feedback
+        // Notify admin of new feedback
         await sendEmail({
             to: 'dev-support@cleanmate.com', // Typically would fetch the super admin's email or use an env variable
             subject: `New Feedback Received: ${type}`,
@@ -48,7 +48,7 @@ router.post('/contact', async (req, res) => {
             message,
         });
 
-        // Also create a Feedback entry so it appears in the Super Admin dashboard
+        // Also create a Feedback entry so it appears in the Admin dashboard
         const feedbackMessage = `[Contact Query: ${subject}]\n\n${message}`;
         await Feedback.create({
             name,
@@ -58,7 +58,7 @@ router.post('/contact', async (req, res) => {
             status: 'new'
         });
 
-        // Notify super admin of new contact query
+        // Notify admin of new contact query
         await sendEmail({
             to: 'dev-support@cleanmate.com',
             subject: `New Contact Query: ${subject}`,

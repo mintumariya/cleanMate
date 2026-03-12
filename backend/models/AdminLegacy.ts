@@ -1,11 +1,11 @@
 import mongoose, { Schema, Document } from 'mongoose';
 
-export interface ISuperAdmin extends Document {
+export interface IAdminLegacy extends Document {
     s_admin_name: string;
     password: string;
 }
 
-const superAdminSchema = new Schema<ISuperAdmin>({
+const adminLegacySchema = new Schema<IAdminLegacy>({
     s_admin_name: {
         type: String,
         required: true,
@@ -16,5 +16,5 @@ const superAdminSchema = new Schema<ISuperAdmin>({
     }
 }, { collection: 'super_admin' }); // explicitly set collection name
 
-const SuperAdmin = mongoose.model<ISuperAdmin>('SuperAdmin', superAdminSchema);
-export default SuperAdmin;
+const AdminLegacy = mongoose.model<IAdminLegacy>('AdminLegacy', adminLegacySchema);
+export default AdminLegacy;

@@ -12,7 +12,7 @@ interface Admin {
     id: string;
     username: string;
     email: string;
-    adminType: 'superadmin' | 'companyadmin';
+    adminType: 'admin' | 'companyadmin';
     companyId?: string;
 }
 

@@ -5,8 +5,8 @@ import { LogIn, User, Phone } from 'lucide-react';
 
 export default function LoginPage() {
     const [searchParams] = useSearchParams();
-    const [role, setRole] = useState<string | null>(null); // 'customer', 'agent', 'admin', 'superadmin'
-    const [loginMethod, setLoginMethod] = useState('username'); // 'username' for admin/superadmin, 'name' or 'phone' for others
+    const [role, setRole] = useState<string | null>(null); // 'customer', 'agent', 'staff', 'admin'
+    const [loginMethod, setLoginMethod] = useState('username'); // 'username' for admin, 'name' or 'phone' for others
     const [identifier, setIdentifier] = useState('');
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
@@ -16,8 +16,8 @@ export default function LoginPage() {
     const navigate = useNavigate();
 
     useEffect(() => {
-        if (searchParams.get('role') === 'superadmin') {
-            setRole('superadmin');
+        if (searchParams.get('role') === 'admin') {
+            setRole('admin');
             setLoginMethod('username');
         } else if (!role && searchParams.get('role')) {
             // optional: allow other roles from params
@@ -32,7 +32,7 @@ export default function LoginPage() {
             return;
         }
 
-        if (role === 'superadmin') {
+        if (role === 'admin') {
             const result = await adminLogin(identifier, password);
             if (!result.success) {
                 setError(result.message || 'Login failed.');
@@ -83,7 +83,7 @@ export default function LoginPage() {
             <div className="glass-card" style={{ maxWidth: '450px', width: '100%', padding: '40px' }}>
                 <div style={{ marginBottom: '24px' }}>
                     <h2 style={{ textAlign: 'center', marginBottom: '12px', fontSize: '1.8rem' }}>
-                        {role === 'superadmin' ? 'Super Admin' : role ? role.charAt(0).toUpperCase() + role.slice(1) : ''} Login
+                        {role === 'admin' ? 'Admin' : role ? role.charAt(0).toUpperCase() + role.slice(1) : ''} Login
                     </h2>
                     <p className="text-secondary">Welcome back! Please enter your details.</p>
                 </div>
@@ -94,7 +94,7 @@ export default function LoginPage() {
                     </div>
                 ) : (
                     <>
-                        {role !== 'superadmin' && (
+                        {role !== 'admin' && (
                             <div style={{ display: 'flex', gap: '10px', marginBottom: '24px' }}>
                                 <button
                                     className={`btn flex-1 ${loginMethod === 'name' ? 'btn-primary' : 'btn-outline'}`}
@@ -122,15 +122,15 @@ export default function LoginPage() {
                         <form onSubmit={handleLogin}>
                             <div className="form-group">
                                 <label className="form-label">
-                                    {role === 'superadmin' ? 'Username' : loginMethod === 'name' ? 'Name' : 'Phone Number'}
+                                    {role === 'admin' ? 'Username' : loginMethod === 'name' ? 'Name' : 'Phone Number'}
                                 </label>
                                 <input
-                                    type={role === 'superadmin' ? 'text' : loginMethod === 'name' ? 'text' : 'tel'}
+                                    type={role === 'admin' ? 'text' : loginMethod === 'name' ? 'text' : 'tel'}
                                     className="form-control"
                                     value={identifier}
                                     onChange={e => { setIdentifier(e.target.value); setError(''); }}
                                     placeholder={
-                                        role === 'superadmin'
+                                        role === 'admin'
                                             ? 'Enter your username'
                                             : loginMethod === 'name'
                                                 ? 'Enter your name'
@@ -155,7 +155,7 @@ export default function LoginPage() {
                             </button>
                         </form>
 
-                        {role !== 'superadmin' && (
+                        {role !== 'admin' && (
                             <p className="text-center mt-8 text-secondary">
                                 Don't have an account? <Link to="/register" style={{ fontWeight: '600' }}>Register here</Link>
                             </p>

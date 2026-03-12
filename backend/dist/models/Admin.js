@@ -16,7 +16,7 @@ const adminSchema = new Schema({
     },
     adminType: {
         type: String,
-        enum: ['superadmin', 'companyadmin'],
+        enum: ['admin', 'companyadmin'],
         default: 'companyadmin',
     },
     companyId: {
