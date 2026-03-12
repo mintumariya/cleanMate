@@ -1,0 +1,31 @@
+﻿
+> server@1.0.0 dev
+> concurrently "tsc --watch" "nodemon dist/index.js"
+
+[0] [2J[3J[H11:09:57 am - Starting compilation in watch mode...
+[0] 
+[1] [33m[nodemon] 3.1.14[39m
+[1] [33m[nodemon] to restart at any time, enter `rs`[39m
+[1] [33m[nodemon] watching path(s): *.*[39m
+[1] [33m[nodemon] watching extensions: js,mjs,cjs,json[39m
+[1] [32m[nodemon] starting `node dist/index.js`[39m
+[1] node:internal/modules/package_json_reader:301
+[1]   throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+[1]         ^
+[1] 
+[1] Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'nodemailer' imported from C:\Users\mintu\OneDrive\Desktop\cleanmate\backend\dist\utils\email.js
+[1]     at Object.getPackageJSONURL (node:internal/modules/package_json_reader:301:9)
+[1]     at packageResolve (node:internal/modules/esm/resolve:769:81)
+[1]     at moduleResolve (node:internal/modules/esm/resolve:860:18)
+[1]     at defaultResolve (node:internal/modules/esm/resolve:992:11)
+[1]     at #cachedDefaultResolve (node:internal/modules/esm/loader:719:20)
+[1]     at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:736:38)
+[1]     at ModuleLoader.resolveSync (node:internal/modules/esm/loader:765:52)
+[1]     at #resolve (node:internal/modules/esm/loader:701:17)
+[1]     at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:621:35)
+[1]     at ModuleJob.syncLink (node:internal/modules/esm/module_job:160:33) {
+[1]   code: 'ERR_MODULE_NOT_FOUND'
+[1] }
+[1] 
+[1] Node.js v24.13.1
+[1] [31m[nodemon] app crashed - waiting for file changes before starting...[39m

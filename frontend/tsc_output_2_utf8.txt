@@ -1,0 +1,33 @@
+﻿src/App.tsx(2,10): error TS6133: 'Home' is declared but its value is never read.
+src/context/AuthContext.tsx(66,19): error TS6133: 'setUsers' is declared but its value is never read.
+src/context/AuthContext.tsx(84,22): error TS2345: Argument of type 'string' is not assignable to parameter of type 'SetStateAction<null>'.
+src/main.tsx(8,21): error TS2345: Argument of type 'HTMLElement | null' is not assignable to parameter of type 'Container'.
+  Type 'null' is not assignable to type 'Container'.
+src/pages/ContactPage.tsx(1,8): error TS6133: 'React' is declared but its value is never read.
+src/pages/ContactPage.tsx(3,10): error TS6133: 'MessageSquare' is declared but its value is never read.
+src/pages/ContactPage.tsx(4,1): error TS6133: 'Link' is declared but its value is never read.
+src/pages/ContactPage.tsx(16,33): error TS7006: Parameter 'e' implicitly has an 'any' type.
+src/pages/dashboards/AdminDashboard.tsx(1,8): error TS6133: 'React' is declared but its value is never read.
+src/pages/dashboards/AdminDashboard.tsx(13,30): error TS2345: Argument of type 'Agent[]' is not assignable to parameter of type 'SetStateAction<never[]>'.
+  Type 'Agent[]' is not assignable to type 'never[]'.
+    Type 'Agent' is not assignable to type 'never'.
+src/pages/dashboards/AdminDashboard.tsx(21,34): error TS7006: Parameter 'id' implicitly has an 'any' type.
+src/pages/dashboards/AdminDashboard.tsx(29,61): error TS2339: Property '_id' does not exist on type 'never'.
+src/pages/dashboards/AdminDashboard.tsx(29,77): error TS2339: Property 'id' does not exist on type 'never'.
+src/pages/dashboards/AdminDashboard.tsx(36,33): error TS7006: Parameter 'id' implicitly has an 'any' type.
+src/pages/dashboards/AdminDashboard.tsx(44,61): error TS2339: Property '_id' does not exist on type 'never'.
+src/pages/dashboards/AdminDashboard.tsx(44,77): error TS2339: Property 'id' does not exist on type 'never'.
+src/pages/dashboards/AdminDashboard.tsx(71,45): error TS2339: Property '_id' does not exist on type 'never'.
+src/pages/dashboards/AdminDashboard.tsx(71,58): error TS2339: Property 'id' does not exist on type 'never'.
+src/pages/dashboards/AdminDashboard.tsx(75,130): error TS2339: Property 'companyName' does not exist on type 'never'.
+src/pages/dashboards/AdminDashboard.tsx(78,140): error TS2339: Property 'location' does not exist on type 'never'.
+src/pages/dashboards/AdminDashboard.tsx(79,138): error TS2339: Property 'officialEmail' does not exist on type 'never'.
+src/pages/dashboards/AdminDashboard.tsx(80,142): error TS2339: Property 'registrationNumber' does not exist on type 'never'.
+src/pages/dashboards/AdminDashboard.tsx(85,87): error TS2339: Property 'registrationDetails' does not exist on type 'never'.
+src/pages/dashboards/AdminDashboard.tsx(90,114): error TS2339: Property '_id' does not exist on type 'never'.
+src/pages/dashboards/AdminDashboard.tsx(90,127): error TS2339: Property 'id' does not exist on type 'never'.
+src/pages/dashboards/AdminDashboard.tsx(93,174): error TS2339: Property '_id' does not exist on type 'never'.
+src/pages/dashboards/AdminDashboard.tsx(93,187): error TS2339: Property 'id' does not exist on type 'never'.
+src/pages/dashboards/AgentDashboard.tsx(1,1): error TS6133: 'React' is declared but its value is never read.
+src/pages/FeedbackPage.tsx(1,8): error TS6133: 'React' is declared but its value is never read.
+src/pages/FeedbackPage.tsx(13,33): error TS7006: Parameter 'e' implicitly has an 'any' type.
